@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Exam progress tracker</title>
+<link rel="artifact-thumbnail" href="thumb.jpg">
+<meta name="claude:search" content="An exam progress tracker for four university modules: Numerical Mathematics I, Mathematics III, Engineering Mechanics III and Thermodynamics. Four cards show the percentage finished and days left. An overview shows a timeline, a week-by-week study plan with topics per week. Each subject opens to its sections with ratings from 0 to 5, skills, marked problems and next tasks, with its own progress picture (interpolation curve, integral, slope, piston), drawn on squared notebook paper with symbols for the four subjects beside the title.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12182b);--grid:light-dark(#e3e6ee,#1d2540);--ink:light-dark(#17213f,#eef1fa);--mute:light-dark(#56607c,#a9b3cf);--blue:light-dark(#1f45b5,#8eaaff);--red:light-dark(#c9252d,#ff8086);--line:light-dark(#b9c0d3,#3b4568);--off:light-dark(#dde1ec,#2b3557);--slope:light-dark(#dfe6fa,#1e2b57);--wood:light-dark(#f0d9a8,#c9a662)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;color:var(--ink);font:16px/1.5 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1120px;margin:auto;padding:32px max(16px,3vw) 56px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 8px;font-weight:700}
+h2{font-size:26px;line-height:1.15;margin:0 0 6px}
+p{margin:0 0 12px;max-width:66ch}.mute{color:var(--mute);font-size:15px}
+header{display:flex;align-items:center;gap:20px;margin-bottom:8px}header img{width:124px;height:124px;flex:none;border-radius:8px}header p{margin:0}section{margin-top:44px}#pic{display:block;width:100%;margin-top:12px}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 28px;margin:16px 0 0}
+.facts div{border-top:2px solid var(--ink);padding-top:8px}.facts dt{font-size:15px;color:var(--mute)}.facts dd{margin:0;font-size:32px;font-weight:700;line-height:1.1}
+.done{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px 48px;align-items:center;padding:24px}.done svg{width:100%;max-width:240px;margin:auto;display:block}.ch{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3em;gap:14px;align-items:center;padding:9px 0;font-weight:500}.ch i{display:block;height:14px;background:var(--off)}.ch u{display:block;height:100%;background:var(--blue)}.ch span{text-align:right;font-weight:700}
+.paper{background:var(--bg);border:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+button{font:500 16px "Hanken Grotesk",system-ui,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+h3{font-size:17px;margin:0;padding:12px 16px;background:var(--slope)}
+details{border-top:1px solid var(--line)}
+summary,.row{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 7em 9em;gap:4px 16px;align-items:center;padding:12px 16px;min-height:44px}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary b::before{content:"+";display:inline-block;width:1.1em;color:var(--blue)}details[open] summary b::before{content:"\2212"}
+b{font-weight:500}details p{padding:0 16px 14px calc(16px + 1.1em);margin:0;font-size:15px;color:var(--mute)}
+.rate{display:flex;align-items:center;gap:3px;font-weight:700}.rate i{flex:1;height:12px;background:var(--off)}.rate i.on{background:var(--blue)}.rate span{width:1.4em;text-align:right}
+.st1{color:var(--red);font-weight:700}.st2{color:var(--blue);font-weight:700}
+.row{grid-template-columns:minmax(0,1fr) 9em minmax(0,1.3fr);border-top:1px solid var(--line)}.row:first-child{border:0}
+.res{padding:14px 16px;border-top:1px solid var(--line)}.res:first-child{border:0}.res div{display:flex;justify-content:space-between;gap:12px;font-weight:500}
+.track{position:relative;height:16px;background:var(--off);margin:8px 0;display:block!important}.track i{display:block;height:100%;background:var(--red)}.track u{position:absolute;top:-4px;bottom:-4px;left:85.7%;width:3px;background:var(--ink)}
+ol{margin:12px 0 0;padding:14px 16px 14px 40px}li{padding:5px 0}
+@media(max-width:640px){.done{grid-template-columns:minmax(0,1fr);padding:16px}header{gap:14px}header img{width:88px;height:88px}summary{grid-template-columns:minmax(0,1fr) 8em}.row{grid-template-columns:minmax(0,1fr) 8em}.row>:last-child{grid-column:1/-1}}
+[data-s=num]{--sub:light-dark(#0f7b6c,#5fd0bd)}[data-s=ma]{--sub:light-dark(#a85500,#f0a65a)}[data-s=mech]{--sub:light-dark(#1f45b5,#8eaaff)}[data-s=th]{--sub:light-dark(#a3247a,#f08fce)}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 12px}
+.card{display:block;text-align:left;padding:12px 16px 14px;border-top:5px solid var(--sub);white-space:normal}button.card[aria-pressed=true]{background:var(--slope);color:var(--ink);border-color:var(--sub)}
+button:disabled{opacity:.45;cursor:default}button.card[aria-pressed=true]{--off:light-dark(#fff,#12182b)}.done>p{grid-column:1/-1}.card b{display:block;font-weight:700;font-size:21px}.card svg{display:block;width:100%;max-width:140px;margin:8px auto}.card span{display:block}.card .mute{font-size:15px}
+#panel{--blue:var(--sub)}
+.tl{display:grid;grid-template-columns:6.5em minmax(0,1fr);align-items:center;margin:12px 0}.tl b{font-weight:700}.tl div,.tk{position:relative;height:26px}.tl div{background:var(--off)}.tl i{position:absolute;top:0;bottom:0;background:var(--sub)}.tl i.lo{opacity:.42}.tl u{position:absolute;top:-4px;bottom:-4px;width:4px;background:var(--red)}.tl s{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}.tk{margin-left:6.5em}.tk span{position:absolute;font-size:14px;color:var(--mute);white-space:nowrap}
+.pad{padding:16px 20px}.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}.day{background:var(--bg);border:1px solid var(--line);padding:10px;min-height:120px}.day.now{border:2px solid var(--ink)}.day.ok,.bl.ok{background:light-dark(#cdeed6,#17452b)}.day.ok:not(.now){border-color:light-dark(#2f8f4e,#5cc584)}.day.part,.bl.part{background:light-dark(#fbeca6,#4a3d10)}.day.part:not(.now){border-color:light-dark(#b58a00,#e3bd45)}.day.miss,.bl.miss{background:light-dark(#fad4d4,#55202a)}.day.miss:not(.now){border-color:light-dark(#c9252d,#ff8086)}.day.late{box-shadow:inset 0 -10px 0 light-dark(#1f8a4c,#5fd08c);padding-bottom:20px}.bl .lt{display:block;width:fit-content;margin-top:4px;padding:1px 7px;border-radius:3px;background:light-dark(#1f7a43,#5fd08c);color:light-dark(#fff,#0f2a1a);font-size:14px;font-weight:700}.day b{font-weight:700}.day em{display:block;font-style:normal;font-size:14px;color:var(--mute);line-height:1.3}.bl{border-left:5px solid var(--sub);padding:2px 0 2px 8px;margin-top:8px;font-size:15px;line-height:1.3}.bl small{display:block;color:var(--mute);font-size:14px}.bl.ex{color:var(--red);font-weight:700}button.bl{display:block;width:100%;min-height:44px;text-align:left;font-weight:400;color:var(--ink);background:none;border:0;border-left:5px solid var(--sub);border-radius:0}button.bl:hover{text-decoration:underline}button.bl.ok,button.bl.part,button.bl.miss{padding-right:4px}
+#note{width:min(420px,calc(100vw - 32px));max-height:80vh;overflow:auto;padding:18px 20px;border:1px solid var(--line);border-top:6px solid var(--sub);background:var(--bg);color:var(--ink)}#note::backdrop{background:rgb(10 16 34/.45)}#note h2{font-size:21px}#note ul{margin:12px 0 16px;padding-left:20px}#note li b{font-weight:700}#note li span{display:block}
+.top{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px 32px;align-items:start;margin-bottom:16px}.top>div:first-child .bar{margin-bottom:0}@media(max-width:800px){.top{grid-template-columns:minmax(0,1fr)}#late{order:-1}}#late{padding:14px 16px 16px;border:1px solid light-dark(#c9d5f6,#33457f);border-radius:12px;background:var(--slope)}#late.ok{border-color:light-dark(#a9dcb8,#2b6b45);background:light-dark(#cdeed6,#17452b)}#late h2{margin:0;font-size:21px}#late p{margin:0}#late ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}#late li{padding:0}#late button{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:0 10px;align-items:center;width:100%;padding:6px 12px 6px 10px;text-align:left;font-weight:400;border-color:light-dark(#d5def8,#33457f);border-left:6px solid var(--sub);border-radius:8px;line-height:1.35}#late button:hover b{text-decoration:underline}#late strong{font-size:19px;line-height:1;text-align:center;color:var(--sub)}#late b{font-weight:700;font-size:17px}#late span{font-size:15px;color:var(--mute);white-space:nowrap}
+.wt{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th[data-s]{border-top:5px solid var(--sub)}td:first-child{font-weight:700;white-space:nowrap}
+.ph{background:var(--bg);border-left:6px solid var(--sub);padding:10px 16px;margin-top:10px}.ph b{font-weight:700}[hidden]{display:none!important}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.wk{grid-template-columns:1fr}.day{min-height:0}}@media(max-width:640px){.tl{grid-template-columns:5.6em minmax(0,1fr)}.tk{margin-left:5.6em}.pad{padding:12px}.tk span:nth-child(even){display:none}}
+</style></head><body><main>
+<header><img src="emblem.jpg" alt="Symbols for the four subjects: a curve through points, a brass integral sign, a steel gear and a piston in a glass cylinder"><div><h1>Exam progress tracker</h1><p id="lead"></p></div></header>
+<div class="cards" id="cards" role="group" aria-label="Choose a subject"></div>
+<button id="home">Schedule for all subjects</button>
+<div id="over">
+<section><h2>When you study what</h2><p class="mute">Dark: main subject. Light: a few hours a week. Red line: exam. Thin line: today.</p><div class="paper pad" id="time"></div></section>
+<section><div class="top"><div><h2 id="wh"></h2><p class="mute">The plan for each day. A finished topic turns green. When all topics of a day are finished, the whole square is green. Yellow: only part of it is finished. Red: the day is over and nothing was studied. A green strip on a red or yellow day: you finished it later. Press a subject to see its topics.</p><div class="bar"><button id="prev">Earlier week</button><button id="nxt">Later week</button></div></div><div class="paper" id="late"></div></div><div class="wk" id="week"></div></section>
+<section><h2>Topics week by week</h2><div class="paper wt" id="topics" tabindex="0" role="region" aria-label="Topics week by week"></div></section>
+<section><h2>From February: one main subject at a time</h2><div id="phases"></div></section>
+</div>
+<div id="panel" hidden>
+<svg id="pic" role="img" aria-labelledby="cap"></svg><p class="mute" id="cap" style="margin-top:10px"></p>
+<dl class="facts" id="facts"></dl>
+<section><h2 id="dh"></h2><p class="mute">Every section counts the same. A section is 100% when its rating is 5, exam-ready.</p><div class="paper done" id="done"></div></section>
+<section><h2>Sections</h2><p class="mute">0 not started, 1 seen it, 2 works with help, 3 mostly right alone, 4 right alone, 5 exam-ready within the time. Open a section to see its topics.</p><div class="bar" id="filter" role="group" aria-label="Filter sections"></div><div class="paper" id="secs"></div></section>
+<section><h2>Skills</h2><div class="bar"><button id="sort" aria-pressed="true">Weakest first</button></div><div class="paper" id="skills"></div></section>
+<section><h2>Exam-style results</h2><p class="mute">The dark line marks the target, about 85% of the marks.</p><div class="paper" id="res"></div></section>
+<section><h2>Next session</h2><ol class="paper" id="next"></ol></section>
+</div></main>
+<dialog id="note" aria-labelledby="nt"><h2 id="nt"></h2><p class="mute" id="ns"></p><ul id="nl"></ul><button id="nx">Close</button></dialog>
+<script>{
+/* DATA: change only this block after a session. Section rows: [number, name, planned, status 0 not started/1 in progress/2 done, rating 0-5, topics, group exercises] */
+const updated="31 December 2026";
+/* First day of your plan. Days before it stay empty. */
+const start="2027-01-01";
+const subjects=[
+{id:"num",name:"Numerical",full:"Numerical Mathematics I",exam:"2027-02-09",
+chapters:[["Chapters 2 to 9",[["2","Finite precision","1–6 Jan",0,0,"Machine numbers, rounding, machine precision, cancellation, the 32-bit format, condition of a problem, stability.",""],
+["3","Linear systems","7–10 Jan",0,0,"Gaussian elimination and LU, condition, Cholesky, Givens rotations.",""],
+["4","Interpolation","11–17 Jan",0,0,"Polynomial, piecewise and trigonometric interpolation. Overlaps with Analysis III.",""],
+["5","Nonlinear equations","18–24 Jan",0,0,"Bisection, fixed-point iteration, Newton, secant, systems. Overlaps with Analysis III.",""],
+["6","Least squares","25–30 Jan",0,0,"Normal equations, SVD, QR factorization, nonlinear problems.",""],
+["7","Eigenvalue problems","25–30 Jan",0,0,"Power methods, QR algorithm, computing the SVD.",""],
+["8","Differentiation","31 Jan",0,0,"Finite differences, algorithmic differentiation.",""],
+["9","Quadrature","1 Feb",0,0,"Newton-Cotes, composite rules, Romberg, Gauss, adaptive. Overlaps with Analysis III.",""]]]],
+skills:[],results:[],
+next:["Study the first section of this subject.","Solve one problem alone, then enter your rating."]},
+{id:"ma",name:"Maths 3",full:"Mathematics III: Analysis III and Differential Equations I, 60 minutes each",exam:"2027-02-15",
+chapters:[["Analysis III",[["A1","Interpolation","1–3 Jan",0,0,"Lagrange and Newton interpolation, splines, interpolation error.",""],
+["A2","Numerical quadrature","4–10 Jan",0,0,"Newton-Cotes and Gauss quadrature.",""],
+["A3","Fourier analysis","4–10 Jan",0,0,"Fourier series.",""],
+["A4","Fixed-point iteration","11–17 Jan",0,0,"Fixed points and convergence.",""],
+["A5","Newton's method","11–17 Jan",0,0,"Newton's method in several variables.",""],
+["A6","Constrained optimization","18–24 Jan",0,0,"Extrema with constraints, Lagrange multipliers.",""],
+["A7","Implicit functions","18–24 Jan",0,0,"Implicit function theorem, curves.",""],
+["A8","Multivariate integration","25–30 Jan",0,0,"Integrals over areas, curve and surface integrals.",""]]],["Differential Equations I",[["D1","Basics and linear first order","1 Jan",0,0,"Order, linear or not, initial values, linear equations without and with b(t).",""],
+["D2","Nonlinear ODEs","4 Jan",0,0,"Separation, substitutions, exact equations, special second-order cases.",""],
+["D3","Linear ODEs and systems","8–24 Jan",0,0,"Solution structure, scalar linear ODEs, linear systems, reduction of order, boundary value problems (3.5), Laplace transform.",""],
+["D4","Visualizing solutions","18–24 Jan",0,0,"Direction fields, trajectories, phase plane.",""],
+["D5","Stability","25–30 Jan",0,0,"Equilibria, linear stability theorem, Lyapunov functions.",""],
+["D6","Existence and uniqueness","10 Feb",0,0,"Picard-Lindelöf theorem, global existence.",""],
+["D7","Variational principles","10 Feb",0,0,"Functionals, Euler-Lagrange equation.",""],
+["D8","Numerical methods for ODEs","10 Feb",0,0,"Explicit and implicit Euler, Heun, consistency, stability.",""]]]],
+skills:[],results:[],
+next:["Study the first section of this subject.","Solve one problem alone, then enter your rating."]},
+{id:"mech",name:"Mech 3",full:"Engineering Mechanics III",exam:"2027-03-04",
+chapters:[
+["1 Kinematics",[
+["1.1","Motion of point masses","1–2 Jan",0,0,"Position, velocity, acceleration, given a(t), a(v) and a(x), path, polar and cylindrical coordinates, systems of points.","1, 2"],
+["1.2","Planar motion of rigid bodies","3–5 Jan",0,0,"Translation, rotation around a fixed axis, general planar motion, instantaneous center of rotation.","3"],
+["1.3","Spatial motion of rigid bodies","6–9 Jan",0,0,"Rotation around a fixed point; basic rotations; general motion.","4"],
+["1.4","Spatial relative motion","12 Jan",0,0,"Motion seen from a moving frame of reference.","5"]]],
+["2 Kinetics",[
+["2.1","Balance of linear momentum","16 Jan",0,0,"Newton's laws, block problems, systems of point masses, kinetics of relative motion.","6"],
+["2.2","Balance of angular momentum","19–23 Jan",0,0,"Angular momentum; inertia tensor; balance for point mass and rigid body.","7, 8"],
+["2.3","Kinetics of the rigid body","26–30 Jan",0,0,"General plane motion; multibody systems.","8, 9"],
+["2.4","Energy","16 Feb",0,0,"Kinetic energy; principle of work and energy for a mass point and a rigid body.","9"]]],
+["3 Impact",[
+["3.1","Prerequisites for impact theory","17 Feb",0,0,"Assumptions of the technical impact theory.","10"],
+["3.2","Basic equations of impact","17 Feb",0,0,"Coefficient of restitution; tangential direction; solution procedure.","10"]]],
+["4 Vibrations",[
+["4.1","Classification of vibrations","18 Feb",0,0,"Types of vibrations and their description.",""],
+["4.2","Free undamped vibrations","18 Feb",0,0,"Spring-mass oscillator; vibration equation; pendulums.","11"],
+["4.3","Free damped vibrations","19 Feb",0,0,"Motion with damping.","12"],
+["4.4","Forced vibrations","19 Feb",0,0,"Harmonic excitation; step excitation.","13"]]],
+["5 Gyroscopes",[
+["5.1","Rotation around a fixed point","20 Feb",0,0,"Gyroscopic motion.",""],
+["5.2","Torque-free gyroscope","20 Feb",0,0,"Motion without external moments.",""],
+["5.3","Forced gyroscopic motions","20 Feb",0,0,"Motion with external moments.",""]]]],
+skills:[],results:[],
+next:["Study the first section of this subject.","Solve one problem alone, then enter your rating."]},
+{id:"th",name:"Thermo",full:"Thermodynamics",exam:"2027-03-15",
+chapters:[["Lectures",[["T1","First law, systems, properties","3 Jan",0,0,"Lecture 1: units, systems and control volumes, properties.",""],
+["T2","State, process, temperature, pressure","10 Jan",0,0,"Lecture 2: equilibrium, process, path, cycle, zeroth law.",""],
+["T3","Forms of energy and energy balance","17 Jan",0,0,"Lecture 3: total energy, first law, conversion efficiency.",""],
+["T4","Boundary work, heat capacity, enthalpy","24 Jan",0,0,"Lecture 4: polytropic process, closed systems, ideal gas, liquids and solids.",""],
+["T5","Second law, engines, heat pumps","18 Feb",0,0,"Lecture 5: reservoirs, thermal efficiency, Kelvin-Planck statement, refrigerators.",""],
+["T6","Carnot cycle, introduction to entropy","21 Feb",0,0,"Lecture 6: Clausius statement, reversible processes, Clausius inequality.",""],
+["T7","Increase of entropy","25 Feb",0,0,"Lecture 7: internally reversible processes, entropy change of pure substances.",""],
+["T8","Pure substances, phases, real gases","28 Feb",0,0,"Lecture 8: phase changes, property tables, ideal gas, compressibility factor.",""],
+["T9","Later lectures","5–8 Mar",0,0,"Official topics from the module handbook: third law, equations of state for mixtures, Helmholtz and Gibbs free energy, chemical potential, fugacity and activity, vapor-liquid, gas-liquid and liquid-liquid equilibria, osmosis, chemical reaction equilibria. The January lectures show which of them are taught.",""]]]],
+skills:[],results:[],
+next:["Study the first section of this subject.","Solve one problem alone, then enter your rating."]}];
+/* Blocks: [subject id, label, hours]. normal: Sunday to Saturday. The first text of a day is a short note, for example "work". special: single days that differ, for example {"2027-01-05":["work 10–15",[["mech","Mech 3","2 h, evening"]]]}. After a session write "done" only if everything planned was finished, otherwise "NN% finished", and add the rest to the next days of that subject. */
+const normal=[["",[["th","Thermo","1 h"]]],["",[["ma","Diff. equations","1.5 h"]]],["",[["mech","Mech 3","2 h"],["ma","Analysis","2 h"]]],["",[["num","Numerical","1.5 h"]]],["",[["ma","Analysis","2 h"],["num","Numerical","2 h"]]],["",[["ma","Diff. equations","1.5 h"]]],["",[["mech","Mech 3","2 h"],["ma","Analysis","1.5 h"]]]];
+const special={};
+const topics=[["1 to 3 Jan","2 Finite precision","1 Interpolation","1 Basics, 2.1 Separation, Bernoulli","1.1 Point masses"],["4 to 10 Jan","3 Linear systems","2 Quadrature, 3 Fourier","2 Nonlinear ODEs (finish), start 3","1.2 Plane motion, 1.3 Rotation in 3D"],["11 to 17 Jan","4 Interpolation","4 Fixed point, 5 Newton","3.2 Linear ODEs, 3.3 Linear systems","1.4 Relative motion, 2.1"],["18 to 24 Jan","5 Nonlinear equations","6 Optimization, 7 Implicit functions","3.4, 3.5 Boundary values, 3.6 Laplace, 4 Phase plane","2.2 Angular momentum"],["25 to 30 Jan","6 Least squares, 7 Eigenvalues","8 Multivariate integration","5 Stability","2.3 Rigid bodies"]];
+const phases=[["num","2027-01-31","2027-02-08","31 Jan to 8 Feb","Chapters 8 and 9 until 1 Feb, then practice exam problems."],["ma","2027-02-10","2027-02-14","10 to 14 Feb","Rest of differential equations on day 1, then old exams for both parts."],["mech","2027-02-16","2027-03-03","16 Feb to 3 Mar","Energy, impact, vibrations and gyroscopes, then old exams from 23 Feb. Thermo 1 h twice a week."],["th","2027-03-05","2027-03-14","5 to 14 Mar","Later lectures until 8 Mar, then mock exams with five problems and weak topics."]];
+const light={num:[["2027-01-01","2027-01-30"]],ma:[["2027-01-01","2027-01-30"]],mech:[["2027-01-01","2027-01-30"]],th:[["2027-01-03","2027-01-30"],["2027-02-16","2027-03-03"]]};
+/* Work of a red or yellow day that was finished later: "date label": "day it was finished". Keep the old label of that day, never write done there. Example: {"2027-01-05 Mech 3":"6 Jan"} */
+const later={};
+/* Note of a day: the topics come from the planned dates of the sections. Only days that need their own list stand here: "date label": [topics]. Example: {"2027-01-05 Mech 3":["Polar coordinates","One exam problem alone"]} */
+const dayTopics={};
+/* END DATA */
+const $=i=>document.getElementById(i),DAY=864e5,day=s=>{const[a,b,c]=s.split('-');return Date.UTC(a,b-1,c)},n0=new Date(),today=Date.UTC(n0.getFullYear(),n0.getMonth(),n0.getDate());
+const fmt=(t,o)=>new Date(t).toLocaleDateString('en-GB',{timeZone:'UTC',...o}),iso=t=>new Date(t).toISOString().slice(0,10),left=s=>Math.max(0,Math.round((day(s.exam)-today)/DAY));
+const names=["Not started","In progress","Done"],C=2*Math.PI*80,secsOf=s=>s.chapters.flatMap(c=>c[1]),pc=ss=>Math.round(ss.reduce((a,q)=>a+q[4],0)/ss.length*20);
+const ring=(p,txt,sub)=>`<circle cx="100" cy="100" r="80" fill="none" stroke="var(--off)" stroke-width="22"/>${p?`<circle cx="100" cy="100" r="80" fill="none" stroke="var(--sub)" stroke-width="22" stroke-dasharray="${C*p/100} ${C}" transform="rotate(-90 100 100)"/>`:''}<text x="100" y="${sub?108:114}" text-anchor="middle" font-size="${txt.length>4?20:44}" font-weight="700" fill="var(--ink)">${txt}</text>${sub?`<text x="100" y="130" text-anchor="middle" font-size="15" fill="var(--mute)">${sub}</text>`:''}`;
+const rate=r=>`<span class="rate" role="img" aria-label="Rating ${r} of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}<span>${r}</span></span>`;
+let cur=null,f=-1,weak=true;
+const coming=subjects.filter(s=>day(s.exam)>=today)[0];
+$('lead').textContent=(coming?`Next exam: ${coming.name} in ${left(coming)} days. `:'')+`Last updated ${updated}.`;
+$('cards').innerHTML=subjects.map(s=>{const p=pc(secsOf(s));return `<button class="card" data-s="${s.id}" aria-pressed="false"><b>${s.name}</b><svg viewBox="0 0 200 200" aria-hidden="true">${ring(s.noPct?0:p,s.noPct||p+'%')}</svg><span>${fmt(day(s.exam),{day:'numeric',month:'long'})}</span><span class="mute">${left(s)} days left</span></button>`}).join('');
+const A=day(start),B=day("2027-03-15"),N=(B-A)/DAY+1,X=t=>(t-A)/DAY/N*100;
+$('time').innerHTML=`<div class="tk">${[start,"2027-01-10","2027-01-31","2027-02-16","2027-03-01"].map(d=>`<span style="left:${X(day(d))}%">${fmt(day(d),{day:'numeric',month:'short'})}</span>`).join('')}</div>`+subjects.map(s=>{const seg=(a,b,k)=>`<i class="${k}" style="left:${X(day(a))}%;width:${((day(b)-day(a))/DAY+1)/N*100}%"></i>`;return `<div class="tl" data-s="${s.id}"><b>${s.name}</b><div>${light[s.id].map(q=>seg(q[0],q[1],'lo')).join('')}${phases.filter(p=>p[0]===s.id).map(p=>seg(p[1],p[2],'')).join('')}<u style="left:calc(${X(day(s.exam))+100/N}% - 4px)"></u>${today>=A&&today<=B?`<s style="left:${X(today)}%"></s>`:''}</div></div>`}).join('');
+$('topics').innerHTML=`<table><tr><th>Week</th><th data-s="num">Numerical</th><th data-s="ma">Analysis III</th><th data-s="ma">Diff. equations I</th><th data-s="mech">Mech 3</th></tr>${topics.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+const nm=i=>subjects.find(s=>s.id===i).name;
+$('phases').innerHTML=phases.map(p=>`<div class="ph" data-s="${p[0]}"><b>${p[3]}: ${nm(p[0])}</b><br><span class="mute">${p[4]}</span></div>`).join('');
+function plan(t){const k=iso(t),w=new Date(t).getUTCDay(),e=subjects.find(s=>s.exam===k);if(e)return["",[[e.id,`Exam: ${e.name}`,"",1]]];if(special[k])return special[k];if(t<day(start)||t>B)return["",[]];
+ const p=phases.find(q=>t>=day(q[1])&&t<=day(q[2]));if(!p)return normal[w];
+ const work=[1,3,5].includes(w),b=[[p[0],nm(p[0]),work?"2 h":"4 to 5 h"]];if(p[0]==="mech"&&(w===0||w===4))b.push(["th","Thermo","1 h"]);return["",b]}
+const st=(q,t)=>q[3]?'':/\bdone$/.test(q[2])?'ok':/\b[1-9]\d?% finished/.test(q[2])?'part':t<today?'miss':'',dst=(b,t)=>{const s=b.filter(q=>!q[3]).map(q=>st(q,t));return !s.length?'':s.every(x=>x==='ok')?'ok':s.some(x=>x==='ok'||x==='part')?'part':s.every(x=>x==='miss')?'miss':''};
+const MO={Dec:"2026-12-",Jan:"2027-01-",Feb:"2027-02-",Mar:"2027-03-"},span=s=>{const[a,b=a]=s.split('–').map(q=>q.trim().split(' ')),d=(q,m)=>day(MO[m]+q[0].padStart(2,'0'));return[d(a,a[1]||b[1]),d(b,b[1])]};
+function topicsOf(t,q){const own=dayTopics[iso(t)+' '+q[1]];if(own)return own.map(x=>[x,'']);
+ const k={"Analysis":"A","Diff. equations":"D"}[q[1]]||'',r=secsOf(subjects.find(s=>s.id===q[0])).filter(s=>{const[a,b]=span(s[2]);return s[0].startsWith(k)&&t>=a&&t<=b});
+ if(r.length)return r.map(s=>[`${s[0]} ${s[1]}`,s[5],s[2]]);
+ const p=phases.find(p=>p[0]===q[0]&&t>=day(p[1])&&t<=day(p[2]));return[[p?p[4]:'No topic is fixed for this day yet.','']]}
+function note(t,i){const q=plan(t)[1][i],el=(g,x)=>{const e=document.createElement(g);e.textContent=x;return e};$('note').dataset.s=q[0];$('nt').textContent=q[1];$('ns').textContent=fmt(t,{weekday:'long',day:'numeric',month:'long'})+(q[2]?', '+q[2]:'');
+ $('nl').replaceChildren(...topicsOf(t,q).map(([a,b,c])=>{const l=el('li','');l.append(el(b?'b':'span',a));if(b)l.append(el('span',b));if(c)l.append(Object.assign(el('span','Planned: '+c),{className:'mute'}));return l}));$('note').showModal()}
+$('week').addEventListener('click',e=>{const b=e.target.closest('button.bl');if(b)note(+b.dataset.t,+b.dataset.i)});$('nx').addEventListener('click',()=>$('note').close());$('note').addEventListener('click',e=>{if(e.target===$('note'))$('note').close()});
+const lt=(q,t)=>later[iso(t)+' '+q[1]],caught=(b,t)=>['miss','part'].includes(dst(b,t))&&b.some(q=>lt(q,t))&&b.every(q=>st(q,t)==='ok'||lt(q,t));
+const mon=t=>t-((new Date(t).getUTCDay()+6)%7)*DAY,M0=mon(day(start)),M1=mon(B);let wk=Math.min(M1,Math.max(M0,mon(today)));
+function week(){$('wh').textContent=`Week from ${fmt(wk,{day:'numeric',month:'long'})}`;$('prev').disabled=wk<=M0;$('nxt').disabled=wk>=M1;
+ $('week').innerHTML=[0,1,2,3,4,5,6].map(i=>{const t=wk+i*DAY,[note,b]=plan(t);return `<div class="day${t===today?' now':''} ${dst(b,t)}${caught(b,t)?' late':''}"><b>${fmt(t,{weekday:'short',day:'numeric',month:'short'})}</b><em>${note}</em>${b.map((q,j)=>`<${q[3]?'div':'button'} class="bl${q[3]?' ex':''} ${st(q,t)}" data-s="${q[0]}" data-t="${t}" data-i="${j}">${q[1]}${q[2]?`<small>${q[2]}</small>`:''}${lt(q,t)?`<span class="lt">✓ finished ${lt(q,t)}</span>`:''}</${q[3]?'div':'button'}>`).join('')}</div>`}).join('')}
+/* Box of late work: past red and yellow blocks that are not in `later`. First comes the subject whose next session is soonest, inside a subject the oldest day. */
+function late(){const o=[];for(let t=A-DAY;t<today;t+=DAY)plan(t)[1].forEach((q,i)=>{if(['miss','part'].includes(st(q,t))&&!lt(q,t)){let n=today;while(n<=B&&!plan(n)[1].some(r=>r[1]===q[1]&&st(r,n)!=='ok'))n+=DAY;o.push({t,i,q,n})}});
+ o.sort((a,b)=>a.n-b.n||a.t-b.t);const e=$('late');e.className='paper'+(o.length?'':' ok');
+ e.innerHTML=o.length?`<h2>Do this first</h2><ol>${o.map((x,k)=>`<li><button data-s="${x.q[0]}" data-t="${x.t}" data-i="${x.i}"><strong>${k+1}</strong><b>${x.q[1]}</b><span>by ${fmt(Math.max(today,x.n-DAY),{weekday:'short',day:'numeric',month:'short'})}</span></button></li>`).join('')}</ol>`:'<p><b>Nothing is late.</b> You are in sync.</p>'}
+$('late').addEventListener('click',e=>{const b=e.target.closest('button');if(b)note(+b.dataset.t,+b.dataset.i)});
+$('prev').addEventListener('click',()=>{wk-=7*DAY;week()});$('nxt').addEventListener('click',()=>{wk+=7*DAY;week()});
+function list(){const all=secsOf(cur),cnt=k=>all.filter(s=>s[3]===k).length;
+ $('filter').innerHTML=[-1,1,0,2].map(k=>`<button id="f${k+1}" data-k="${k}" aria-pressed="${k===f}">${k<0?'All':names[k]} (${k<0?all.length:cnt(k)})</button>`).join('');
+ const h=cur.chapters.map(([t,ss])=>{const v=ss.filter(s=>f<0||s[3]===f);return v.length?`<h3>${t}</h3>`+v.map(s=>`<details><summary><b>${s[0]} ${s[1]}</b><span class="mute">${s[2]}</span><span class="st${s[3]}">${names[s[3]]}</span>${rate(s[4])}</summary><p>${s[5]}${s[6]?` Group exercises: ${s[6]}.`:''}</p></details>`).join(''):''}).join('');
+ $('secs').innerHTML=h||'<p style="padding:16px;margin:0">No section is here yet.</p>'}
+$('filter').addEventListener('click',e=>{const b=e.target.closest('button');if(b){f=+b.dataset.k;list();$(`f${f+1}`).focus()}});
+const none=t=>`<p style="padding:16px;margin:0">${t}</p>`;
+function sk(){$('skills').innerHTML=[...cur.skills].sort((a,b)=>weak?a[1]-b[1]:b[1]-a[1]).map(s=>`<div class="row"><b>${s[0]}</b>${rate(s[1])}<span class="mute">${s[2]}</span></div>`).join('')||none('Skills appear here after your first checkpoint in this subject.')}
+$('sort').addEventListener('click',()=>{weak=!weak;$('sort').textContent=weak?'Weakest first':'Strongest first';sk()});
+const caps={num:"Each point is a chapter. The better you know it, the closer it moves to the curve. At 100% all points lie on the curve.",ma:"Each strip is a section. The area under the curve fills up as your ratings go up.",th:"The gas expands as your ratings go up and pushes the piston towards the exam. Each mark is a lecture.",mech:"The block climbs the slope towards the exam as your ratings go up."};
+const tx=(x,y,s,o='')=>`<text x="${x}" y="${y}" font-size="16" font-weight="700" fill="var(--ink)" ${o}>${s}</text>`;
+const exam=()=>'Exam, '+fmt(day(cur.exam),{day:'numeric',month:'long'});
+const flag=(x,y)=>`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-54}" stroke="var(--ink)" stroke-width="3"/><polygon points="${x},${y-54} ${x-44},${y-41} ${x},${y-28}" fill="var(--red)"/>`+tx(x-52,y-35,exam(),'text-anchor="end"');
+const pics={
+num(all,W,H){const n=all.length,x0=34,x1=W-30,b=H-34,X=i=>x0+(x1-x0)*(i+.35)/n,F=x=>{const u=(x-x0)/(x1-x0);return b-40-(b-150)*(.5+.5*Math.sin(u*8.2-1.1))*(.62+.38*u)};
+ let o='';for(let x=x0;x<=x1;x+=(x1-x0)/n)o+=`<line x1="${x}" y1="64" x2="${x}" y2="${b}" stroke="var(--line)" stroke-width="1"/>`;
+ o+=`<line x1="${x0}" y1="${b}" x2="${x1}" y2="${b}" stroke="var(--ink)" stroke-width="2.5"/><line x1="${x0}" y1="64" x2="${x0}" y2="${b}" stroke="var(--ink)" stroke-width="2.5"/>`;
+ const c=[];for(let x=x0;x<=x1;x+=4)c.push(`${x.toFixed(1)},${F(x).toFixed(1)}`);o+=`<polyline points="${c.join(' ')}" fill="none" stroke="var(--sub)" stroke-width="5" stroke-linejoin="round"/>`;
+ all.forEach((q,i)=>{const x=X(i),y=F(x),up=y>(64+b)/2?-1:1,d=(1-q[4]/5)*Math.min(H*.24,up<0?y-84:b-y-18),p=y+up*d,z=W<620?8:11;o+=(d>1?`<line x1="${x}" y1="${y}" x2="${x}" y2="${p}" stroke="var(--mute)" stroke-width="2.5" stroke-dasharray="5 5"/>`:'')+`<circle cx="${x}" cy="${p}" r="${z}" fill="${q[4]?'var(--sub)':'var(--bg)'}" stroke="var(--ink)" stroke-width="2.5"/>`+tx(x,H-10,W<620?q[0]:'Ch. '+q[0],'text-anchor="middle"')});
+ return o+flag(x1,64)},
+ma(all,W,H){const n=all.length,x0=W<620?8:86,x1=W-26,b=H-40,F=x=>{const u=(x-x0)/(x1-x0);return b-(b-84)*(.42+.3*u+.24*Math.sin(u*6.3-.4))},w=(x1-x0)/n;
+ let o=W<620?'':`<text x="8" y="${b-18}" font-size="${H*.62}" font-family="Georgia,serif" fill="var(--sub)">∫</text>`;
+ const area=(a,e,k)=>{let p=`${a},${b} `;for(let j=0;j<=12;j++){const x=a+(e-a)*j/12;p+=`${x.toFixed(1)},${(b-(b-F(x))*k).toFixed(1)} `}return p+`${e},${b}`};
+ all.forEach((q,i)=>{const a=x0+i*w+2,e=x0+(i+1)*w-2;o+=`<polygon points="${area(a,e,1)}" fill="var(--slope)"/>`+(q[4]?`<polygon points="${area(a,e,q[4]/5)}" fill="var(--sub)"/>`:'')+(W<620?'':tx((a+e)/2,b-10,q[0],`text-anchor="middle" style="fill:${q[4]>=1?'var(--bg)':'var(--mute)'}"`))});
+ const c=[];for(let x=x0;x<=x1;x+=4)c.push(`${x.toFixed(1)},${F(x).toFixed(1)}`);o+=`<polyline points="${c.join(' ')}" fill="none" stroke="var(--sub)" stroke-width="5"/><line x1="${x0}" y1="${b}" x2="${x1}" y2="${b}" stroke="var(--ink)" stroke-width="2.5"/>`;
+ let k=0;cur.chapters.forEach(([t,ss])=>{o+=tx(x0+(k+ss.length/2)*w,H-14,W<620?t.replace('Differential Equations','Diff. eq.'):t,'text-anchor="middle"');k+=ss.length;if(k<n)o+=`<line x1="${x0+k*w}" y1="${F(x0+k*w)}" x2="${x0+k*w}" y2="${H}" stroke="var(--ink)" stroke-width="2"/>`});
+ return o+flag(x1,F(x1))},
+th(all,W,H){const n=all.length,pts=all.reduce((a,q)=>a+q[4],0),x0=20,x1=W-34,y0=96,y1=H-62,pw=W<620?26:44,xe=x1-pw,x=x0+8+(xe-x0-8)*Math.max(.04,pts/(n*5)),m=(y0+y1)/2;
+ let o=`<rect x="${x0}" y="${y0}" width="${x-x0}" height="${y1-y0}" fill="var(--sub)" opacity=".28"/>`;
+ const N=Math.max(5,Math.round((x-x0)*(y1-y0)/1700)),R=W<620?4:5.5,g=[],h=k=>{const v=Math.sin(k*127.1+3.7)*43758.5453;return v-Math.floor(v)};for(let i=0,k=0;i<N*40&&g.length<N;i++){const a=x0+12+(x-x0-24)*h(k++),c=y0+14+(y1-y0-28)*h(k++);if(g.every(p=>Math.hypot(p[0]-a,p[1]-c)>R*4))g.push([a,c])}o+=g.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="${R}" fill="var(--sub)"/>`).join('');
+ o+=`<rect x="${x+pw}" y="${m-9}" width="${W-x-pw}" height="18" fill="var(--line)" stroke="var(--ink)" stroke-width="2"/><rect x="${x}" y="${y0+3}" width="${pw}" height="${y1-y0-6}" rx="3" fill="var(--wood)" stroke="var(--ink)" stroke-width="2.5"/>`+[.3,.55].map(k=>`<line x1="${x+pw*k}" y1="${y0+4}" x2="${x+pw*k}" y2="${y1-4}" stroke="var(--ink)" stroke-width="2"/>`).join('');
+ o+=`<path d="M${x1} ${y0}H${x0}V${y1}H${x1}" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linejoin="round"/>`;
+ all.forEach((q,i)=>{const a=x0+(x1-x0)*i/n+3,w=(x1-x0)/n-6;o+=`<rect x="${a}" y="${y1+12}" width="${w}" height="9" fill="var(--off)"/><rect x="${a}" y="${y1+12}" width="${w*q[4]/5}" height="9" fill="var(--sub)"/>`+tx(a+w/2,H-14,q[0],'text-anchor="middle"')});
+ return o+flag(x1,y0-3)}};
+function draw(){if(!cur)return;const s=$('pic'),W=s.clientWidth;if(!W)return;$('cap').textContent=caps[cur.id];
+ if(pics[cur.id]){const H=Math.max(250,Math.min(350,W*.34));s.setAttribute('height',H);s.innerHTML=pics[cur.id](secsOf(cur),W,H);return}
+ const all=secsOf(cur),n=all.length,pts=all.reduce((a,q)=>a+q[4],0),max=n*5,H=Math.max(230,Math.min(360,W*.36)),x0=8,x1=W-26,y0=H-62,y1=78,a=Math.atan2(y1-y0,x1-x0)*180/Math.PI,at=t=>[x0+(x1-x0)*t,y0+(y1-y0)*t];
+ s.setAttribute('height',H);
+ let o=`<polygon points="${x0},${H} ${x0},${y0} ${x1},${y1} ${x1},${H}" fill="var(--slope)"/>`;
+ all.forEach((q,i)=>{const g=.004,p=at(i/n+g),e=at((i+1)/n-g),m=at(i/n+g+(1/n-2*g)*q[4]/5);o+=`<line x1="${p[0]}" y1="${p[1]}" x2="${e[0]}" y2="${e[1]}" stroke="var(--line)" stroke-width="7"/>`+(q[4]?`<line x1="${p[0]}" y1="${p[1]}" x2="${m[0]}" y2="${m[1]}" stroke="var(--sub)" stroke-width="7"/>`:'')});
+ let k=0;cur.chapters.forEach(([t,ss])=>{const p=at((k+ss.length/2)/n),b=at(k/n);if(k)o+=`<line x1="${b[0]}" y1="${b[1]+4}" x2="${b[0]}" y2="${H}" stroke="var(--line)"/>`;o+=`<text x="${p[0]}" y="${H-16}" text-anchor="middle" font-size="${W<620?15:16}" font-weight="700" fill="var(--ink)">${W<620&&cur.chapters.length>2?t[0]:W<620?t.replace('Differential Equations','Diff. eq.'):t}</text>`;k+=ss.length});
+ const c=at(Math.max(.05,Math.min(.95,pts/max))),z=W<620?34:46;
+ o+=`<g transform="translate(${c[0]},${c[1]}) rotate(${a})"><rect x="${-z/2}" y="${-z*.72-4}" width="${z}" height="${z*.72}" fill="var(--wood)" stroke="var(--ink)" stroke-width="2"/></g><text x="${Math.max(4,c[0]-z/2)}" y="${c[1]-z-12}" font-size="16" font-weight="700" fill="var(--ink)">You are here</text>`;
+ o+=`<line x1="${x1}" y1="${y1}" x2="${x1}" y2="18" stroke="var(--ink)" stroke-width="3"/><polygon points="${x1},18 ${x1-44},31 ${x1},44" fill="var(--red)"/><text x="${x1-52}" y="37" text-anchor="end" font-size="16" font-weight="700" fill="var(--ink)">Exam, ${fmt(day(cur.exam),{day:'numeric',month:'long'})}</text>`;
+ s.innerHTML=o}
+function show(id){cur=subjects.find(s=>s.id===id)||null;f=-1;
+ document.querySelectorAll('.card').forEach(b=>b.setAttribute('aria-pressed',!!cur&&b.dataset.s===cur.id));$('home').setAttribute('aria-pressed',!cur);$('over').hidden=!!cur;$('panel').hidden=!cur;
+ if(!cur)return;$('panel').dataset.s=cur.id;
+ const all=secsOf(cur),pts=all.reduce((a,q)=>a+q[4],0),P=pc(all),best=[...cur.results].sort((a,b)=>b[2]/b[3]-a[2]/a[3])[0];
+ $('dh').textContent=`How much of ${cur.full.split(':')[0]} is finished`;
+ $('facts').innerHTML=[["Days to the exam",left(cur)],["Rating points",cur.noPct?"Not yet":`${pts} of ${all.length*5}`],["Best exam-style result",best?`${best[2]}/${best[3]}`:"None yet"]].map(q=>`<div><dt>${q[0]}</dt><dd>${q[1]}</dd></div>`).join('');
+ $('done').innerHTML=cur.noPct?none('The percentage starts when the files are uploaded and the chapters are known.'):`<svg viewBox="0 0 200 200" role="img" aria-label="${P}% finished">${ring(P,P+'%','finished')}</svg><div>${cur.chapters.map(([t,ss])=>`<div class="ch">${t}<i><u style="width:${pc(ss)}%"></u></i><span>${pc(ss)}%</span></div>`).join('')}</div>`;
+ list();sk();
+ $('res').innerHTML=cur.results.map(r=>`<div class="res"><div><span>${r[0]}</span><span>${r[2]}/${r[3]}</span></div><div class="track"><i style="width:${r[2]/r[3]*100}%"></i><u></u></div><span class="mute">${r[1]}. ${r[4]}</span></div>`).join('')||none('No marked problem in this subject yet.');
+ $('next').innerHTML=cur.next.map(q=>`<li>${q}</li>`).join('');draw()}
+const go=id=>{try{history.replaceState(null,'',id?'#'+id:'#')}catch(e){}show(id)};
+$('cards').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.s)});$('home').addEventListener('click',()=>go(''));
+late();week();show(location.hash.slice(1));const ro=new ResizeObserver(draw);ro.observe($('pic'));
+}</script></body></html>
